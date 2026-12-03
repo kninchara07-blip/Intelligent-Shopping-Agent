@@ -9,7 +9,7 @@ import requests
 import json
 
 # ── Config ──────────────────────────────────────────────────────
-API_BASE = "http://localhost:5000/api"
+API_BASE = "https://intelligent-shopping-agent-k2x5.onrender.com/api"
 
 st.set_page_config(
     page_title="🛍️ Intelligent Shopping Agent",
