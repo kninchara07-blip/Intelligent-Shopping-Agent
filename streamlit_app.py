@@ -74,25 +74,44 @@ div.stButton > button {
 
 
 # ── API Helpers ──────────────────────────────────────────────────
+def get_api_session():
+    if "api_session" not in st.session_state:
+        st.session_state.api_session = requests.Session()
+    return st.session_state.api_session
+
+
 def api_get(endpoint, params=None):
     try:
-        r = requests.get(f"{API_BASE}{endpoint}", params=params, timeout=5)
+        r = get_api_session().get(
+            f"{API_BASE}{endpoint}",
+            params=params,
+            timeout=20
+        )
         return r.json()
     except Exception as e:
         return {"error": str(e)}
+
 
 def api_post(endpoint, payload):
     try:
-        r = requests.post(f"{API_BASE}{endpoint}", json=payload, timeout=5)
+        r = get_api_session().post(
+            f"{API_BASE}{endpoint}",
+            json=payload,
+            timeout=20
+        )
         return r.json()
     except Exception as e:
         return {"error": str(e)}
 
+
 def check_server():
     try:
-        r = requests.get(f"{API_BASE}/stats", timeout=3)
+        r = get_api_session().get(
+            f"{API_BASE}/stats",
+            timeout=20
+        )
         return r.status_code == 200
-    except:
+    except Exception:
         return False
 
 
