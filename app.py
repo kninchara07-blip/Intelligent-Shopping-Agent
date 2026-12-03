@@ -9,7 +9,7 @@ import uuid
 from agent import ShoppingAgent, PRODUCTS, CATEGORIES, BRANDS
 
 app = Flask(__name__)
-app.secret_key = "shopping-agent-secret-2024"
+app.secret_key = os.environ.get("SECRET_KEY", "local-development-key")
 CORS(app)
 
 # ── Per-session agents ─────────────────────────────────────────────────────────
@@ -195,10 +195,9 @@ def api_stats():
 
 # ═══════════════════════════════════════════════════════════════════════════════
 
+import os
+
 if __name__ == "__main__":
-    print("🛍️  Intelligent Shopping Agent — Flask Server")
-    print("=" * 50)
-    print("🌐 Web UI:   http://localhost:5000")
-    print("📡 API Base: http://localhost:5000/api")
-    print("=" * 50)
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    print("🛍️ Intelligent Shopping Agent — Flask Server")
+    app.run(host="0.0.0.0", port=port, debug=False)
