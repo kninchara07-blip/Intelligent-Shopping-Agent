@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛍️ Intelligent Shopping Agent</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── Navigation ──────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="nav-icon">🛍️</span>
+    <span class="nav-title">Intelligent Shopping Agent</span>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="showSection('home')">🏠 Home</button>
+    <button class="nav-btn" onclick="showSection('products')">🔍 Products</button>
+    <button class="nav-btn" onclick="showSection('deals')">🏷️ Deals</button>
+    <button class="nav-btn" onclick="showSection('wishlist')">❤️ Wishlist <span id="wishlist-badge" class="badge">0</span></button>
+    <button class="nav-btn cart-btn" onclick="showSection('cart')">
+      🛒 Cart <span id="cart-badge" class="badge">0</span>
+    </button>
+    <button class="nav-btn streamlit-btn" onclick="window.open('http://localhost:8501','_blank')">⚡ Streamlit UI</button>
+  </div>
+</nav>
+
+<!-- ── Main Container ───────────────────────────────────────────── -->
+<div class="container">
+
+  <!-- HERO / HOME -->
+  <section id="section-home" class="section active">
+    <div class="hero">
+      <h1>🤖 Your Intelligent Shopping Assistant</h1>
+      <p>Powered by AI · Personalized Recommendations · Smart Search</p>
+      <div class="hero-search">
+        <input type="text" id="hero-search-input" placeholder="Search for products, brands, or categories..." 
+               onkeydown="if(event.key==='Enter') heroSearch()" />
+        <button onclick="heroSearch()">🔍 Search</button>
+      </div>
+      <div class="hero-tags">
+        <span onclick="quickSearch('Electronics')">📱 Electronics</span>
+        <span onclick="quickSearch('Computers')">💻 Computers</span>
+        <span onclick="quickSearch('Footwear')">👟 Footwear</span>
+        <span onclick="quickSearch('Kitchen')">🍳 Kitchen</span>
+        <span onclick="quickSearch('Smart Home')">🏠 Smart Home</span>
+        <span onclick="quickSearch('Clothing')">👗 Clothing</span>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-item"><span class="stat-num" id="stat-products">20</span><span>Products</span></div>
+      <div class="stat-item"><span class="stat-num" id="stat-categories">9</span><span>Categories</span></div>
+      <div class="stat-item"><span class="stat-num" id="stat-brands">16</span><span>Brands</span></div>
+      <div class="stat-item"><span class="stat-num" id="stat-cart">0</span><span>In Cart</span></div>
+    </div>
+
+    <!-- Featured / Recommendations -->
+    <div class="section-header">
+      <h2>⭐ Featured Picks</h2>
+      <button class="see-all-btn" onclick="showSection('products')">See All →</button>
+    </div>
+    <div class="product-grid" id="featured-grid"></div>
+
+    <!-- AI Chat Agent -->
+    <div class="section-header" style="margin-top:40px">
+      <h2>🤖 Ask the Shopping Agent</h2>
+    </div>
+    <div class="chat-container" id="chat-box">
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-msg agent">
+          <div class="msg-bubble">👋 Hi! I'm your Intelligent Shopping Agent. Ask me anything — find products, get recommendations, or check your cart!</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Type: 'best headphones', 'laptops under $1000', 'show my cart'..." 
+               onkeydown="if(event.key==='Enter') sendChat()" />
+        <button onclick="sendChat()">Send ✈️</button>
+      </div>
+      <div class="chat-suggestions">
+        <span onclick="sendQuickChat('Best electronics')">Best electronics</span>
+        <span onclick="sendQuickChat('Deals today')">Deals today</span>
+        <span onclick="sendQuickChat('Budget under $200')">Under $200</span>
+        <span onclick="sendQuickChat('Show my cart')">My cart</span>
+        <span onclick="sendQuickChat('Top rated')">Top rated</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="section-products" class="section">
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="🔍 Search products..." oninput="filterProducts()" />
+      <select id="filter-category" onchange="filterProducts()">
+        <option value="">All Categories</option>
+      </select>
+      <select id="filter-brand" onchange="filterProducts()">
+        <option value="">All Brands</option>
+      </select>
+      <select id="filter-sort" onchange="filterProducts()">
+        <option value="relevance">Sort: Relevance</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="name">Name A–Z</option>
+      </select>
+      <div class="price-range">
+        <label>$<input type="number" id="min-price" placeholder="Min" min="0" oninput="filterProducts()" /></label>
+        <span>–</span>
+        <label>$<input type="number" id="max-price" placeholder="Max" min="0" oninput="filterProducts()" /></label>
+      </div>
+    </div>
+    <div id="product-count" class="product-count"></div>
+    <div class="product-grid" id="product-grid"></div>
+  </section>
+
+  <!-- DEALS -->
+  <section id="section-deals" class="section">
+    <div class="section-header">
+      <h2>🏷️ Best Value Deals</h2>
+      <p>Hand-picked by your shopping agent</p>
+    </div>
+    <div class="product-grid" id="deals-grid"></div>
+  </section>
+
+  <!-- WISHLIST -->
+  <section id="section-wishlist" class="section">
+    <div class="section-header">
+      <h2>❤️ My Wishlist</h2>
+    </div>
+    <div class="product-grid" id="wishlist-grid">
+      <div class="empty-state">💝 Your wishlist is empty. Heart a product to save it!</div>
+    </div>
+  </section>
+
+  <!-- CART -->
+  <section id="section-cart" class="section">
+    <div class="section-header">
+      <h2>🛒 Shopping Cart</h2>
+    </div>
+    <div class="cart-layout">
+      <div class="cart-items" id="cart-items">
+        <div class="empty-state">🛒 Your cart is empty. Add some products!</div>
+      </div>
+      <div class="cart-summary-box" id="cart-summary-box" style="display:none">
+        <h3>Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+        <div class="summary-row"><span>Shipping</span><span class="free-tag">FREE</span></div>
+        <div class="summary-row total-row"><span>Total</span><span id="cart-total">$0.00</span></div>
+        <button class="checkout-btn" onclick="checkout()">✅ Checkout</button>
+        <button class="clear-btn" onclick="clearCart()">🗑️ Clear Cart</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /container -->
+
+<!-- ── Product Detail Modal ──────────────────────────────────────── -->
+<div id="product-modal" class="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────────────── -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
