@@ -6,6 +6,7 @@ Provides REST API endpoints for the Streamlit frontend.
 from flask import Flask, request, jsonify, render_template, session
 from flask_cors import CORS
 import uuid
+import os
 from agent import ShoppingAgent, PRODUCTS, CATEGORIES, BRANDS
 
 app = Flask(__name__)
